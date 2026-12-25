@@ -1,0 +1,2417 @@
+<!doctype html>
+<html lang="zh-CN" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9ECE6">
+<meta name="description" content="[BRAND] / [MODEL] — 一枚镜头的六段解剖。滚动拆开，反向装回。品牌、型号、价格与规格均为占位。">
+<title>[BRAND] — 镜头解剖 / Lens Anatomy</title>
+<script>
+/* Set the motion preference before first paint so reduced-motion never flashes. */
+(function () {
+  var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.documentElement.dataset.motion = mq && mq.matches ? 'reduced' : 'full';
+})();
+</script>
+<style>
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens
+   Palette: optical-bench paper, carbon ink, one coated-glass blue.
+   Type: a high-contrast editorial serif for display, DIN-like sans for
+   instrumentation and body copy, mono for measured values and placeholders.
+   Layout: 12-col editorial grid; hero left, lens right; dark act-break for
+   the configurator. Every piece of copy lives in the DOM.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --paper: #E9ECE6;
+  --ink: #0E1110;
+  --steel: #59635E;
+  --optic: #3D5BFF;
+  --optic-soft: #BCC7FF;
+  --line: rgba(14, 17, 16, .18);
+  --line-strong: rgba(14, 17, 16, .42);
+  --paper-line: rgba(233, 236, 230, .18);
+  --paper-mute: #ABB4AE;
+  --header-h: 64px;
+  --pad: clamp(18px, 4vw, 56px);
+  --font-display: "Bodoni MT", Didot, "Iowan Old Style", Baskerville, Georgia, "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: "Bahnschrift", "DIN Alternate", "Franklin Gothic Medium", "Arial Narrow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: auto; background: var(--paper); }
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--optic); color: var(--paper); }
+a { color: inherit; }
+button { font: inherit; }
+[hidden] { display: none !important; }
+
+/* Lenis recommended shell styles */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.site-head {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: var(--header-h);
+  padding: 0 var(--pad);
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 34px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.wordmark {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark span { color: var(--steel); font-weight: 400; }
+.head-nav {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 30px);
+  align-items: baseline;
+  justify-content: center;
+  font-size: 13px;
+}
+.head-nav a {
+  position: relative;
+  padding: 4px 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+.head-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--optic);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease-out);
+}
+.head-nav a:hover::after, .head-nav a:focus-visible::after { transform: scaleX(1); }
+.head-tools { display: flex; align-items: center; gap: 10px; }
+.placeholder-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .09em;
+  color: var(--steel);
+  border: 1px solid var(--line);
+  padding: 5px 7px;
+  white-space: nowrap;
+}
+.lang-toggle {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .02em;
+  transition: background .2s, color .2s;
+}
+.lang-toggle:hover { background: var(--ink); color: var(--paper); }
+.lang-toggle .lang-zh, .lang-toggle .lang-en { transition: color .2s; }
+html[lang="zh-CN"] .lang-toggle .lang-zh { color: var(--optic); font-weight: 700; }
+html[lang="zh-CN"] .lang-toggle .lang-en { color: var(--steel); }
+html[lang="en"] .lang-toggle .lang-en { color: var(--optic); font-weight: 700; }
+html[lang="en"] .lang-toggle .lang-zh { color: var(--steel); }
+.lang-toggle:hover .lang-zh, .lang-toggle:hover .lang-en { color: var(--paper); }
+.lang-sep { opacity: .35; margin: 0 4px; }
+
+/* ── Story / pinned stage ───────────────────────────────────────────────── */
+.story {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.pin-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+.stage-rule {
+  position: absolute;
+  top: var(--header-h);
+  bottom: 62px;
+  left: 38%;
+  width: 1px;
+  background: var(--line);
+  opacity: .7;
+  z-index: 0;
+  pointer-events: none;
+}
+#lens-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+.callout-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.callout-lines line { stroke: var(--line-strong); stroke-width: 1; }
+.callout-lines circle { fill: var(--ink); }
+.callout-lines .is-active { fill: var(--optic); }
+
+.hero-block {
+  position: absolute;
+  z-index: 4;
+  left: var(--pad);
+  top: clamp(100px, 14vh, 170px);
+  width: min(60vw, 900px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.hero-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 clamp(18px, 3vw, 36px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--steel);
+}
+.hero-kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--ink);
+  align-self: center;
+  flex: 0 0 auto;
+}
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(58px, 9.4vw, 148px);
+  line-height: .85;
+  letter-spacing: -.05em;
+  color: var(--ink);
+}
+.hero-title .k-line {
+  display: block;
+  padding-bottom: .06em;
+}
+.hero-title .k-line:nth-child(2) { padding-left: .44em; }
+html[lang="en"] .hero-title .k-line:nth-child(2) { font-style: italic; padding-left: .3em; }
+.k-char {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: char-settle .95s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 27ms);
+  will-change: transform;
+}
+.k-char.space { width: .24em; }
+.k-char.accent { color: var(--optic); }
+@keyframes char-settle {
+  from { transform: translate3d(0, .36em, 0) rotate(1deg); }
+  to { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+.hero-sub {
+  max-width: 36ch;
+  margin: clamp(22px, 3vw, 40px) 0 0;
+  font-size: clamp(14px, 1.2vw, 17px);
+  line-height: 1.55;
+  color: var(--ink);
+}
+.hero-note {
+  max-width: 46ch;
+  margin: 14px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--steel);
+}
+
+.step-panel {
+  position: absolute;
+  z-index: 4;
+  left: var(--pad);
+  bottom: 96px;
+  width: min(370px, 40vw);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.step-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+  color: var(--steel);
+}
+.step-kicker strong {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  color: var(--optic);
+  line-height: 1;
+}
+.step-name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 3.4vw, 50px);
+  line-height: .95;
+  letter-spacing: -.035em;
+}
+.step-desc {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--steel);
+}
+
+.callouts { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: max-content;
+  max-width: min(250px, 68vw);
+  padding: 4px 7px 5px;
+  background: rgba(233, 236, 230, .9);
+  border-left: 1px solid var(--ink);
+  color: var(--ink);
+  opacity: 0;
+  will-change: transform, opacity;
+  text-align: left;
+}
+.callout-index {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .02em;
+  color: var(--steel);
+}
+.callout-body { display: block; min-width: 0; }
+.callout-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.callout-desc {
+  display: block;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--steel);
+}
+.callout.is-active { border-left-color: var(--optic); }
+.callout.is-active .callout-index { color: var(--optic); }
+
+.progress-dock {
+  position: absolute;
+  z-index: 6;
+  left: 0; right: 0; bottom: 0;
+  height: 62px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 32px);
+  padding: 0 var(--pad);
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+.progress-fill {
+  position: absolute;
+  top: -1px; left: 0;
+  width: 100%; height: 1px;
+  background: var(--optic);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.progress-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--steel);
+}
+#progressValue { color: var(--ink); font-variant-numeric: tabular-nums; }
+.progress-track {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.rail-btn {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  padding: 0 clamp(5px, 1vw, 12px);
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--steel);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  transition: color .2s, background .2s;
+}
+.rail-btn:last-child { border-right: 0; }
+.rail-btn:hover { background: rgba(14, 17, 16, .045); color: var(--ink); }
+.rail-btn::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 1px;
+  height: 2px;
+  background: var(--optic);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s var(--ease-out);
+}
+.rail-btn[data-state="active"], .rail-btn[data-state="done"] { color: var(--ink); }
+.rail-btn[data-state="active"]::before { transform: scaleX(1); }
+.rail-no { font-family: var(--font-mono); font-size: 9px; letter-spacing: .02em; }
+.rail-name { font-size: 11px; line-height: 1.1; white-space: nowrap; }
+.progress-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: right;
+  color: var(--steel);
+}
+.progress-hint span { display: block; white-space: nowrap; }
+
+/* Reduced-motion manual panel. Hidden until JS selects the reduced path. */
+.reduced-panel { display: none; }
+html[data-motion="reduced"] .hero-block,
+html[data-motion="reduced"] .step-panel,
+html[data-motion="reduced"] .progress-dock,
+html[data-motion="reduced"] .callouts,
+html[data-motion="reduced"] .callout-lines { display: none; }
+html[data-motion="reduced"] .story { height: auto; }
+html[data-motion="reduced"] .pin-stage { height: 100vh; height: 100svh; }
+html[data-motion="reduced"] .reduced-panel {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  top: clamp(96px, 17vh, 190px);
+  width: min(360px, 44vw);
+  display: block;
+}
+.reduced-panel .kicker {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+  color: var(--steel);
+}
+.reduced-panel h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(38px, 5vw, 72px);
+  line-height: .92;
+  letter-spacing: -.04em;
+}
+.reduced-panel p {
+  margin: 0 0 22px;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--steel);
+}
+.reduced-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reduced-btn {
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  transition: background .2s, color .2s;
+}
+.reduced-btn[aria-pressed="true"], .reduced-btn:hover { background: var(--ink); color: var(--paper); }
+.reduced-readout {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--steel);
+}
+
+/* Static fallback for no-WebGL and offline/CDN failure. */
+.webgl-fallback { display: none; }
+.fallback-note { display: none; }
+body[data-render-mode="fallback"] .story { height: auto; }
+body[data-render-mode="fallback"] .pin-stage {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 24px) var(--pad) 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+body[data-render-mode="fallback"] #lens-canvas,
+body[data-render-mode="fallback"] .callout-lines,
+body[data-render-mode="fallback"] .callouts,
+body[data-render-mode="fallback"] .hero-block,
+body[data-render-mode="fallback"] .step-panel,
+body[data-render-mode="fallback"] .progress-dock,
+body[data-render-mode="fallback"] .reduced-panel { display: none !important; }
+body[data-render-mode="fallback"] .webgl-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.5vw, 28px);
+  margin: 0;
+  position: relative;
+  z-index: 4;
+}
+.webgl-fallback svg { display: block; width: 100%; height: auto; max-height: 58vh; }
+.webgl-fallback figcaption {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--steel);
+  max-width: 64ch;
+}
+.fallback-legend {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+.fallback-legend li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding-top: 8px;
+  border-top: 2px solid transparent;
+  font-size: 12px;
+}
+.fallback-legend li:nth-child(1) { border-top-color: var(--optic); }
+.fallback-legend li span:first-child { font-family: var(--font-mono); font-size: 9px; color: var(--steel); }
+body[data-render-mode="fallback"] .fallback-note {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  position: relative;
+  z-index: 4;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink);
+  border-left: 2px solid var(--optic);
+  padding-left: 12px;
+}
+.fallback-tag {
+  flex: 0 0 auto;
+  color: var(--optic);
+  letter-spacing: .05em;
+}
+
+/* ── Configurator (dark act break) ──────────────────────────────────────── */
+.config {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(86px, 10vw, 142px) var(--pad) clamp(70px, 8vw, 112px);
+  background: var(--ink);
+  color: var(--paper);
+}
+.config::before {
+  content: "";
+  position: absolute;
+  right: -260px;
+  top: -300px;
+  width: 750px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(233, 236, 230, .13);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 58px rgba(233, 236, 230, .035),
+    0 0 0 118px rgba(233, 236, 230, .025),
+    0 0 0 180px rgba(233, 236, 230, .018);
+  pointer-events: none;
+}
+.config-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(40px, 7vw, 120px);
+  max-width: 1420px;
+  margin: 0 auto;
+}
+.config-head { align-self: start; position: sticky; top: calc(var(--header-h) + 32px); }
+.section-index {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin: 0 0 24px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+  color: var(--optic-soft);
+}
+.section-index span {
+  color: var(--paper-mute);
+  letter-spacing: 0;
+}
+.section-title {
+  margin: 0 0 28px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(50px, 6.2vw, 100px);
+  line-height: .88;
+  letter-spacing: -.045em;
+  color: var(--paper);
+}
+.section-title em { display: block; font-style: italic; color: var(--optic-soft); }
+.section-lede {
+  margin: 0 0 12px;
+  max-width: 33ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--paper-mute);
+}
+.section-fine {
+  margin: 0;
+  max-width: 38ch;
+  padding-left: 12px;
+  border-left: 1px solid var(--paper-line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--paper-mute);
+}
+
+.configurator { min-width: 0; }
+.config-group {
+  margin: 0;
+  padding: 22px 0 26px;
+  border: 0;
+  border-top: 1px solid var(--paper-line);
+  min-width: 0;
+}
+.config-group legend {
+  width: 100%;
+  padding: 0 0 16px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--paper);
+  font-size: 14px;
+}
+.config-group legend small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .05em;
+  color: var(--paper-mute);
+}
+.group-no {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--optic-soft);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.opt { display: block; min-width: 0; cursor: pointer; }
+.opt input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.opt-visual {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px 12px;
+  border: 1px solid rgba(233, 236, 230, .26);
+  border-radius: 2px;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.2;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.opt:hover .opt-visual { border-color: var(--paper); }
+.opt input:checked + .opt-visual {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+.opt input:focus-visible + .opt-visual { outline: 2px solid var(--optic-soft); outline-offset: 3px; }
+.swatch {
+  flex: 0 0 auto;
+  width: 15px; height: 15px;
+  background: var(--sw, #888);
+  border: 1px solid rgba(0, 0, 0, .35);
+  border-radius: 50%;
+}
+.swatch.square { border-radius: 2px; }
+
+.config-result {
+  margin-top: 10px;
+  padding-top: 26px;
+  border-top: 1px solid var(--paper-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.price-label {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+  color: var(--paper-mute);
+}
+#priceValue {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 4.2vw, 62px);
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price-note {
+  margin: 12px 0 0;
+  max-width: 40ch;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--paper-mute);
+}
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  justify-self: start;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--paper);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s, color .2s, transform .2s var(--ease-out);
+}
+.cta:hover { background: var(--optic-soft); transform: translateY(-2px); }
+.cta:active { transform: translateY(0); }
+.cta:focus-visible { outline: 2px solid var(--optic-soft); outline-offset: 3px; }
+.cta-main { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.cta-code {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--steel);
+  white-space: nowrap;
+}
+.config-toast {
+  margin: 16px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--optic);
+  color: var(--optic-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.site-foot {
+  padding: 34px var(--pad) 42px;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--paper-line);
+}
+.foot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px 40px;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+.foot-brand {
+  font-family: var(--font-display);
+  font-size: 30px;
+  letter-spacing: -.02em;
+}
+.foot-note {
+  max-width: 64ch;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--paper-mute);
+}
+.foot-top {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid var(--paper-line);
+}
+.foot-top:hover { border-bottom-color: var(--optic-soft); }
+
+/* ── Focus & accessibility ──────────────────────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 9px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .2s;
+}
+.skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 2px solid var(--optic); outline-offset: 3px; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 1040px) {
+  .placeholder-badge { display: none; }
+  .head-nav { gap: 16px; }
+}
+@media (max-width: 860px) {
+  :root { --header-h: 56px; }
+  .site-head { grid-template-columns: auto 1fr auto; }
+  .head-nav { display: none; }
+  .hero-block { top: clamp(84px, 12vh, 130px); width: min(88vw, 680px); }
+  .hero-title { font-size: clamp(52px, 14vw, 100px); }
+  .hero-title .k-line:nth-child(2) { padding-left: .22em; }
+  .hero-sub { max-width: 30ch; }
+  .stage-rule { left: 50%; opacity: .45; }
+  .step-panel { bottom: 78px; width: min(340px, 66vw); }
+  .progress-dock {
+    height: 54px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .progress-hint { display: none; }
+  .rail-name { display: none; }
+  .rail-btn { align-items: center; padding: 0; }
+  .rail-no { font-size: 10px; }
+  .callout { max-width: min(176px, 60vw); gap: 6px; padding: 3px 5px 4px; }
+  .callout-desc { display: none; }
+  .callout-name { font-size: 11px; }
+  .config-grid { grid-template-columns: 1fr; gap: 44px; }
+  .config-head { position: static; }
+  .section-title { font-size: clamp(58px, 13vw, 108px); }
+  .section-lede { max-width: 38ch; }
+  .options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .config-result { grid-template-columns: 1fr; align-items: start; }
+  .cta { width: 100%; min-width: 0; }
+  .fallback-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-motion="reduced"] .reduced-panel { width: 64vw; top: 90px; }
+}
+@media (max-width: 560px) {
+  .hero-block { top: 86px; }
+  .hero-kicker { font-size: 9px; gap: 10px; }
+  .hero-title { font-size: clamp(48px, 16vw, 80px); letter-spacing: -.055em; }
+  .hero-sub { font-size: 13px; max-width: 27ch; }
+  .hero-note { font-size: 9px; max-width: 34ch; }
+  .step-panel { bottom: 70px; width: calc(100vw - var(--pad) * 2); }
+  .step-name { font-size: 30px; }
+  .step-desc { font-size: 12px; max-width: 29ch; }
+  .options { grid-template-columns: 1fr; }
+  .opt-visual { min-height: 46px; }
+  #priceValue { font-size: clamp(32px, 10vw, 48px); }
+  .config-group { padding: 18px 0 20px; }
+  .config::before { width: 480px; right: -280px; top: -230px; }
+  .wordmark { font-size: 13px; }
+  .fallback-legend { gap: 8px; }
+  body[data-render-mode="fallback"] .pin-stage { padding-left: 16px; padding-right: 16px; }
+  html[data-motion="reduced"] .reduced-panel { width: calc(100vw - var(--pad) * 2); top: 82px; }
+  html[data-motion="reduced"] .reduced-panel h2 { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .k-char { animation: none !important; transform: none !important; }
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "gsap": "https://fastly.jsdelivr.net/npm/gsap@3.13.0/index.js",
+    "gsap/ScrollTrigger": "https://fastly.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js",
+    "lenis": "https://fastly.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.mjs"
+  }
+}
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#teardown" data-i18n="a11y.skip">跳到镜头解剖</a>
+
+<header class="site-head">
+  <a class="wordmark" href="#top" data-scroll aria-label="[BRAND]">[BRAND]<span> / [MODEL]</span></a>
+  <nav class="head-nav" aria-label="Primary" data-i18n-aria-label="a11y.nav">
+    <a href="#teardown" data-scroll data-i18n="nav.teardown">01 拆解</a>
+    <a href="#config" data-scroll data-i18n="nav.config">02 配置</a>
+  </nav>
+  <span class="placeholder-badge" data-i18n="ui.placeholderBadge">占位内容 / PLACEHOLDER</span>
+  <div class="head-tools">
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="切换到英文">
+      <span class="lang-zh">中</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ── Scrollytelling teardown ─────────────────────────────────────────── -->
+  <section class="story" id="teardown" aria-label="镜头解剖" data-i18n-aria-label="a11y.story">
+    <div class="pin-stage" id="pinStage">
+      <span class="stage-rule" aria-hidden="true"></span>
+
+      <canvas id="lens-canvas" role="img" aria-label="程序化生成的镜头爆炸视图，沿光轴从前组到卡口依次分离；所有文字标注以 DOM 叠层呈现。" data-i18n-aria-label="a11y.canvas"></canvas>
+
+      <svg class="callout-lines" id="calloutLines" aria-hidden="true" focusable="false"></svg>
+
+      <div class="callouts" id="callouts" aria-label="部件标注" data-i18n-aria-label="a11y.callouts">
+        <div class="callout" data-part="0" data-i18n-aria-label="parts.0.name" role="note">
+          <span class="callout-index">01</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.0.name">前组</strong>
+            <span class="callout-desc" data-i18n="parts.0.short">第一道光学界面</span>
+          </span>
+        </div>
+        <div class="callout" data-part="1" data-i18n-aria-label="parts.1.name" role="note">
+          <span class="callout-index">02</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.1.name">对焦环</strong>
+            <span class="callout-desc" data-i18n="parts.1.short">改变镜组间距</span>
+          </span>
+        </div>
+        <div class="callout" data-part="2" data-i18n-aria-label="parts.2.name" role="note">
+          <span class="callout-index">03</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.2.name">镜筒</strong>
+            <span class="callout-desc" data-i18n="parts.2.short">支撑与遮光的外壳</span>
+          </span>
+        </div>
+        <div class="callout" data-part="3" data-i18n-aria-label="parts.3.name" role="note">
+          <span class="callout-index">04</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.3.name">光圈叶片</strong>
+            <span class="callout-desc" data-i18n="parts.3.short">围出可变通光孔</span>
+          </span>
+        </div>
+        <div class="callout" data-part="4" data-i18n-aria-label="parts.4.name" role="note">
+          <span class="callout-index">05</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.4.name">后组</strong>
+            <span class="callout-desc" data-i18n="parts.4.short">出射前的最后光学组</span>
+          </span>
+        </div>
+        <div class="callout" data-part="5" data-i18n-aria-label="parts.5.name" role="note">
+          <span class="callout-index">06</span>
+          <span class="callout-body">
+            <strong class="callout-name" data-i18n="parts.5.name">卡口</strong>
+            <span class="callout-desc" data-i18n="parts.5.short">连接机身的机械接口</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-block" id="heroBlock">
+        <p class="hero-kicker">[BRAND] / [MODEL] · <span data-i18n="hero.kicker">占位产品解剖</span></p>
+        <h1 class="hero-title" id="heroTitle">
+          <span class="k-line" data-i18n="hero.line1">光，值得</span>
+          <span class="k-line" data-i18n="hero.line2">拆开。</span>
+        </h1>
+        <p class="hero-sub" data-i18n="hero.sub">一枚镜头，六段解剖。向下滚动把它拆开；反方向滚动，让它归位。结构为程序化示意，不代表任何真实型号。</p>
+        <p class="hero-note" data-i18n="hero.note">占位声明：品牌、型号、规格、价格与配色命名均未提供，页面中的方括号片段为占位内容。</p>
+      </div>
+
+      <div class="step-panel" id="stepPanel" aria-live="polite">
+        <p class="step-kicker"><strong id="stepNum">00</strong><span data-i18n="ui.stepLabel">装配态 / p=0.000</span></p>
+        <h2 class="step-name" id="stepName" data-i18n="ui.assembledName">装配态</h2>
+        <p class="step-desc" id="stepDesc" data-i18n="ui.assembledDesc">六段结构贴合在同一光轴上。向下滚动，按拆装序列逐段分离。</p>
+      </div>
+
+      <div class="reduced-panel" id="reducedPanel">
+        <p class="kicker" data-i18n="reduced.kicker">REDUCED MOTION PATH</p>
+        <h2 data-i18n="reduced.title">已减弱动态</h2>
+        <p data-i18n="reduced.note">已关闭滚动驱动、Lenis 与弹入动画。场景仍可手动在装配态与爆炸态之间切换，标注与配置器继续工作。</p>
+        <div class="reduced-actions" role="group" aria-label="视图状态" data-i18n-aria-label="reduced.groupLabel">
+          <button class="reduced-btn" type="button" data-reduced-progress="0" aria-pressed="false" data-i18n="reduced.assemble">合拢</button>
+          <button class="reduced-btn" type="button" data-reduced-progress="1" aria-pressed="true" data-i18n="reduced.explode">爆炸视图</button>
+        </div>
+        <p class="reduced-readout" id="reducedProgress">progress = 1.000</p>
+      </div>
+
+      <div class="progress-dock" id="progressDock">
+        <span class="progress-fill" id="progressFill" aria-hidden="true"></span>
+        <div class="progress-meta">
+          <span data-i18n="ui.progressLabel">拆解进度</span>
+          <output id="progressValue" for="story">0.000</output>
+        </div>
+        <div class="progress-track" id="progressTrack" role="group" aria-label="拆装序列" data-i18n-aria-label="a11y.rail">
+          <button class="rail-btn" type="button" data-step="0" data-state="todo"><span class="rail-no">01</span><span class="rail-name" data-i18n="parts.0.name">前组</span></button>
+          <button class="rail-btn" type="button" data-step="1" data-state="todo"><span class="rail-no">02</span><span class="rail-name" data-i18n="parts.1.name">对焦环</span></button>
+          <button class="rail-btn" type="button" data-step="2" data-state="todo"><span class="rail-no">03</span><span class="rail-name" data-i18n="parts.2.name">镜筒</span></button>
+          <button class="rail-btn" type="button" data-step="3" data-state="todo"><span class="rail-no">04</span><span class="rail-name" data-i18n="parts.3.name">光圈叶片</span></button>
+          <button class="rail-btn" type="button" data-step="4" data-state="todo"><span class="rail-no">05</span><span class="rail-name" data-i18n="parts.4.name">后组</span></button>
+          <button class="rail-btn" type="button" data-step="5" data-state="todo"><span class="rail-no">06</span><span class="rail-name" data-i18n="parts.5.name">卡口</span></button>
+        </div>
+<p class="progress-hint"><span data-i18n="ui.scrollHintA">向下滚动拆解</span><span data-i18n="ui.scrollHintB">向上滚动装回</span></p>
+      </div>
+
+      <figure class="webgl-fallback" id="webglFallback" hidden>
+        <svg viewBox="0 0 1200 430" role="img" aria-label="静态镜头爆炸示意图：前组、对焦环、镜筒、光圈叶片、后组、卡口沿光轴依次排列。" data-i18n-aria-label="a11y.fallbackSvg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fallbackMetal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2A2E31"/>
+              <stop offset=".46" stop-color="#767E82"/>
+              <stop offset="1" stop-color="#141716"/>
+            </linearGradient>
+            <linearGradient id="fallbackGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#E7EEFF"/>
+              <stop offset=".48" stop-color="#8FA5FF"/>
+              <stop offset="1" stop-color="#3D5BFF" stop-opacity=".72"/>
+            </linearGradient>
+            <pattern id="fallbackKnurl" width="10" height="8" patternUnits="userSpaceOnUse">
+              <rect width="10" height="8" fill="#1B1E1F"/>
+              <path d="M2 0V8M7 0V8" stroke="#70787B" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <line x1="30" y1="215" x2="1170" y2="215" stroke="#0E1110" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 7"/>
+
+          <g stroke="#0E1110" stroke-width="1.4" fill="none">
+            <!-- 01 front group -->
+            <rect x="92" y="86" width="18" height="258" rx="4" fill="url(#fallbackMetal)"/>
+            <path d="M136 86 C 190 152, 190 278, 136 344 C 105 278, 105 152, 136 86 Z" fill="url(#fallbackGlass)"/>
+            <path d="M166 108 C 208 168, 208 262, 166 322 C 145 262, 145 168, 166 108 Z" fill="url(#fallbackGlass)" fill-opacity=".7"/>
+            <rect x="196" y="116" width="10" height="198" rx="3" fill="#1B1E1F"/>
+
+            <!-- 02 focus ring -->
+            <rect x="286" y="74" width="86" height="282" rx="8" fill="url(#fallbackKnurl)"/>
+            <line x1="298" y1="74" x2="298" y2="356" stroke="#E9ECE6" stroke-opacity=".2"/>
+            <line x1="360" y1="74" x2="360" y2="356" stroke="#E9ECE6" stroke-opacity=".2"/>
+            <rect x="286" y="150" width="86" height="4" fill="#3D5BFF" stroke="none"/>
+
+            <!-- 03 barrel -->
+            <path d="M430 104 L 610 104 L 610 326 L 430 326 Z" fill="url(#fallbackMetal)"/>
+            <rect x="454" y="104" width="18" height="222" fill="#1B1E1F" stroke="none"/>
+            <rect x="586" y="104" width="14" height="222" fill="#2E3335" stroke="none"/>
+            <line x1="500" y1="104" x2="500" y2="326" stroke="#E9ECE6" stroke-opacity=".28"/>
+            <line x1="564" y1="104" x2="564" y2="326" stroke="#E9ECE6" stroke-opacity=".28"/>
+            <rect x="520" y="104" width="4" height="222" fill="#3D5BFF" stroke="none"/>
+
+            <!-- 04 aperture -->
+            <ellipse cx="704" cy="215" rx="26" ry="126" fill="url(#fallbackMetal)"/>
+            <ellipse cx="704" cy="215" rx="10" ry="54" fill="#E9ECE6"/>
+            <g stroke="#E9ECE6" stroke-opacity=".5" stroke-width="1">
+              <path d="M704 151 L 716 178 L 708 204"/>
+              <path d="M704 279 L 692 252 L 700 226"/>
+              <path d="M716 178 L 730 194 L 728 219"/>
+              <path d="M692 252 L 678 236 L 680 211"/>
+            </g>
+
+            <!-- 05 rear group -->
+            <rect x="820" y="126" width="12" height="178" rx="3" fill="#1B1E1F"/>
+            <path d="M842 134 C 882 176, 882 254, 842 296 C 820 254, 820 176, 842 134 Z" fill="url(#fallbackGlass)"/>
+            <path d="M876 152 C 904 190, 904 240, 876 278 C 860 240, 860 190, 876 152 Z" fill="url(#fallbackGlass)" fill-opacity=".72"/>
+            <rect x="902" y="144" width="10" height="142" rx="3" fill="url(#fallbackMetal)"/>
+
+            <!-- 06 mount -->
+            <rect x="1002" y="100" width="46" height="230" rx="5" fill="url(#fallbackMetal)"/>
+            <rect x="1022" y="86" width="14" height="26" fill="#9CA2A6"/>
+            <rect x="1022" y="318" width="14" height="26" fill="#9CA2A6"/>
+            <circle cx="1034" cy="152" r="7" fill="#9CA2A6"/>
+            <circle cx="1034" cy="215" r="7" fill="#9CA2A6"/>
+            <circle cx="1034" cy="278" r="7" fill="#9CA2A6"/>
+          </g>
+          <g fill="#0E1110" font-family="Consolas, monospace" font-size="11" text-anchor="middle">
+            <text x="150" y="382">01</text>
+            <text x="329" y="382">02</text>
+            <text x="520" y="382">03</text>
+            <text x="704" y="382">04</text>
+            <text x="872" y="382">05</text>
+            <text x="1025" y="382">06</text>
+          </g>
+        </svg>
+        <ol class="fallback-legend">
+          <li><span>01</span><span data-i18n="parts.0.name">前组</span></li>
+          <li><span>02</span><span data-i18n="parts.1.name">对焦环</span></li>
+          <li><span>03</span><span data-i18n="parts.2.name">镜筒</span></li>
+          <li><span>04</span><span data-i18n="parts.3.name">光圈叶片</span></li>
+          <li><span>05</span><span data-i18n="parts.4.name">后组</span></li>
+          <li><span>06</span><span data-i18n="parts.5.name">卡口</span></li>
+        </ol>
+        <figcaption id="fallbackCaption" data-i18n="fallback.caption">静态爆炸示意图：WebGL 或 CDN 不可用时，核心信息仍然可读。配置器与双语切换照常工作。</figcaption>
+      </figure>
+
+      <div class="fallback-note" id="fallbackNote" hidden>
+        <span class="fallback-tag" data-i18n="fallback.tag">STATIC</span>
+        <span id="fallbackText" data-i18n="fallback.cdn">未能加载 CDN 依赖，已切换为静态爆炸示意图。配置器仍可使用。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Configurator ────────────────────────────────────────────────────── -->
+  <section class="config" id="config" aria-labelledby="configTitle">
+    <div class="config-grid">
+      <div class="config-head">
+        <p class="section-index"><span>02</span><span data-i18n="config.kicker">BUILD / 占位配置</span></p>
+        <h2 class="section-title" id="configTitle"><span data-i18n="config.line1">选一套</span><em data-i18n="config.line2">占位配置。</em></h2>
+        <p class="section-lede" data-i18n="config.lede">卡口、配色与焦距选项全部为占位。切换任意一项，价格与 CTA 的占位 token 会同步更新。</p>
+        <p class="section-fine" data-i18n="config.fine">没有真实产品数据：A/B/C 与 1/2/3 仅用于演示配置联动，不代表任何真实卡口、配色或焦距值。</p>
+      </div>
+
+      <form class="configurator" id="configurator" novalidate>
+        <fieldset class="config-group">
+          <legend><span class="group-no">01</span><span data-i18n="config.mount">卡口</span><small data-i18n="config.mountEn">MOUNT</small></legend>
+          <div class="options">
+            <label class="opt">
+              <input type="radio" name="mount" value="A" checked>
+              <span class="opt-visual"><span class="swatch" style="--sw:#BEC4C8"></span><span data-i18n="config.opt.mountA">卡口 A（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="mount" value="B">
+              <span class="opt-visual"><span class="swatch" style="--sw:#4B5255"></span><span data-i18n="config.opt.mountB">卡口 B（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="mount" value="C">
+              <span class="opt-visual"><span class="swatch" style="--sw:#A47B4E"></span><span data-i18n="config.opt.mountC">卡口 C（占位）</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-group">
+          <legend><span class="group-no">02</span><span data-i18n="config.finish">配色</span><small data-i18n="config.finishEn">FINISH</small></legend>
+          <div class="options">
+            <label class="opt">
+              <input type="radio" name="finish" value="1" checked>
+              <span class="opt-visual"><span class="swatch square" style="--sw:#1E2224"></span><span data-i18n="config.opt.finish1">配色 1（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="finish" value="2">
+              <span class="opt-visual"><span class="swatch square" style="--sw:#B8BDC2"></span><span data-i18n="config.opt.finish2">配色 2（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="finish" value="3">
+              <span class="opt-visual"><span class="swatch square" style="--sw:#3D5BFF"></span><span data-i18n="config.opt.finish3">配色 3（占位）</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="config-group">
+          <legend><span class="group-no">03</span><span data-i18n="config.focal">焦距</span><small data-i18n="config.focalEn">FOCAL</small></legend>
+          <div class="options">
+            <label class="opt">
+              <input type="radio" name="focal" value="1" checked>
+              <span class="opt-visual"><span class="swatch" style="--sw:transparent;border-style:dashed"></span><span data-i18n="config.opt.focal1">焦距 1（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="focal" value="2">
+              <span class="opt-visual"><span class="swatch" style="--sw:transparent;border-style:dashed"></span><span data-i18n="config.opt.focal2">焦距 2（占位）</span></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="focal" value="3">
+              <span class="opt-visual"><span class="swatch" style="--sw:transparent;border-style:dashed"></span><span data-i18n="config.opt.focal3">焦距 3（占位）</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="config-result">
+          <div>
+            <p class="price-label" data-i18n="config.priceLabel">价格（占位）</p>
+            <output id="priceValue" aria-live="polite">¥ [PRICE A·1·1]</output>
+            <p class="price-note" data-i18n="config.priceNote">占位价格格式：A = 卡口，第二个数字 = 配色，第三个数字 = 焦距。真实价格未提供。</p>
+          </div>
+          <button class="cta" id="cta" type="button">
+            <span class="cta-main" data-i18n="config.cta">预览占位配置</span>
+            <span class="cta-code" id="ctaCode">[MOUNT-A · FINISH-1 · FOCAL-1]</span>
+          </button>
+        </div>
+        <p class="config-toast" id="configToast" role="status" aria-live="polite" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-grid">
+    <p class="foot-brand">[BRAND]</p>
+    <p class="foot-note" data-i18n="footer.note">占位落地页：品牌、型号、产品数据与价格均未提供。所有方括号内容为占位，不代表任何真实商品。Three.js 通过 CDN importmap 加载；离线或无 WebGL 时显示静态示意图。</p>
+    <a class="foot-top" href="#top" data-scroll data-i18n="footer.top">回到顶部</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var dict = {
+    zh: {
+      meta: {
+        title: '[BRAND] — 镜头解剖 / Lens Anatomy',
+        description: '[BRAND] / [MODEL] — 一枚镜头的六段解剖。滚动拆开，反向装回。品牌、型号、价格与规格均为占位。'
+      },
+      a11y: {
+        skip: '跳到镜头解剖',
+        nav: '主导航',
+        story: '镜头解剖',
+        canvas: '程序化生成的镜头爆炸视图，沿光轴从前组到卡口依次分离；所有文字标注以 DOM 叠层呈现。',
+        callouts: '部件标注',
+        rail: '拆装序列',
+        fallbackSvg: '静态镜头爆炸示意图：前组、对焦环、镜筒、光圈叶片、后组、卡口沿光轴依次排列。'
+      },
+      nav: { teardown: '01 拆解', config: '02 配置' },
+      ui: {
+        placeholderBadge: '占位内容 / PLACEHOLDER',
+        stepLabel: '装配态 / p=0.000',
+        assembledName: '装配态',
+        assembledDesc: '六段结构贴合在同一光轴上。向下滚动，按拆装序列逐段分离。',
+        progressLabel: '拆解进度',
+      scrollHintA: '向下滚动拆解',
+      scrollHintB: '向上滚动装回',
+        partLabel: '部件',
+        langAria: '切换到英文'
+      },
+      hero: {
+        kicker: '占位产品解剖',
+        line1: '光，值得',
+        line2: '拆开。',
+        sub: '一枚镜头，六段解剖。向下滚动把它拆开；反方向滚动，让它归位。结构为程序化示意，不代表任何真实型号。',
+        note: '占位声明：品牌、型号、规格、价格与配色命名均未提供，页面中的方括号片段为占位内容。'
+      },
+      parts: [
+        { name: '前组', short: '第一道光学界面', desc: '光进入镜头的第一组光学界面。程序化示意的凸透镜组被压圈与前镜片固定，先向前脱离。' },
+        { name: '对焦环', short: '改变镜组间距', desc: '带滚花的对焦环，通过旋转把运动传递给内部镜组。它是序列中的第二段，从前组后方退出。' },
+        { name: '镜筒', short: '支撑与遮光的外壳', desc: '镜筒支撑整组光学元件并遮挡杂光。中段的金属壳与内部消光环一起保留在示意结构中。' },
+        { name: '光圈叶片', short: '围出可变通光孔', desc: '九片重叠叶片围出可变通光孔。它们是序列里最薄的一段，独立沿光轴移出以看清结构。' },
+        { name: '后组', short: '出射前的最后光学组', desc: '后组位于光圈之后，是光线离开镜头前的最后光学组。示意中包含两片镜片与一段后镜筒。' },
+        { name: '卡口', short: '连接机身的机械接口', desc: '卡口法兰、卡爪与触点构成机械接口。它是序列最后一段，向后退出，完成整条光轴的拆解。' }
+      ],
+      reduced: {
+        kicker: 'REDUCED MOTION PATH',
+        title: '已减弱动态',
+        note: '已关闭滚动驱动、Lenis 与弹入动画。场景仍可手动在装配态与爆炸态之间切换，配置器继续工作。',
+        assemble: '合拢',
+        explode: '爆炸视图',
+        groupLabel: '视图状态'
+      },
+      fallback: {
+        caption: '静态爆炸示意图：WebGL 或 CDN 不可用时，核心信息仍然可读。配置器与双语切换照常工作。',
+        tag: 'STATIC',
+        cdn: '未能加载 CDN 依赖，已切换为静态爆炸示意图。配置器仍可使用。',
+        webgl: '此浏览器环境未能创建 WebGL 上下文，已切换为静态爆炸示意图。配置器仍可使用。',
+        runtime: '3D 场景初始化失败，已切换为静态爆炸示意图。配置器仍可使用。'
+      },
+      config: {
+        kicker: 'BUILD / 占位配置',
+        line1: '选一套',
+        line2: '占位配置。',
+        lede: '卡口、配色与焦距选项全部为占位。切换任意一项，价格与 CTA 的占位 token 会同步更新。',
+        fine: '没有真实产品数据：A/B/C 与 1/2/3 仅用于演示配置联动，不代表任何真实卡口、配色或焦距值。',
+        mount: '卡口',
+        mountEn: 'MOUNT',
+        finish: '配色',
+        finishEn: 'FINISH',
+        focal: '焦距',
+        focalEn: 'FOCAL',
+        opt: {
+          mountA: '卡口 A（占位）', mountB: '卡口 B（占位）', mountC: '卡口 C（占位）',
+          finish1: '配色 1（占位）', finish2: '配色 2（占位）', finish3: '配色 3（占位）',
+          focal1: '焦距 1（占位）', focal2: '焦距 2（占位）', focal3: '焦距 3（占位）'
+        },
+        priceLabel: '价格（占位）',
+        priceNote: '占位价格格式：A = 卡口，第二个数字 = 配色，第三个数字 = 焦距。真实价格未提供。',
+        cta: '预览占位配置',
+        toast: '占位配置已选中：未连接交易，不会提交任何数据。'
+      },
+      footer: {
+        note: '占位落地页：品牌、型号、产品数据与价格均未提供。所有方括号内容为占位，不代表任何真实商品。Three.js 通过 CDN importmap 加载；离线或无 WebGL 时显示静态示意图。',
+        top: '回到顶部'
+      }
+    },
+    en: {
+      meta: {
+        title: '[BRAND] — Lens Anatomy',
+        description: '[BRAND] / [MODEL] — a six-stage teardown of a lens. Scroll to take it apart; scroll back to put it together. Brand, model, price and specs are placeholders.'
+      },
+      a11y: {
+        skip: 'Skip to lens teardown',
+        nav: 'Primary',
+        story: 'Lens teardown',
+        canvas: 'Procedurally generated exploded lens view, separating from the front group to the mount along the optical axis; all text annotations are rendered as a DOM overlay.',
+        callouts: 'Part annotations',
+        rail: 'Disassembly sequence',
+        fallbackSvg: 'Static exploded lens diagram: front group, focus ring, barrel, aperture blades, rear group, and mount arranged along the optical axis.'
+      },
+      nav: { teardown: '01 Teardown', config: '02 Configure' },
+      ui: {
+        placeholderBadge: 'PLACEHOLDER DATA',
+        stepLabel: 'Assembled / p=0.000',
+        assembledName: 'Assembled',
+        assembledDesc: 'All six stages sit on one optical axis. Scroll down to separate them in teardown order.',
+        progressLabel: 'Teardown progress',
+      scrollHintA: 'Scroll to disassemble',
+      scrollHintB: 'Scroll back to assemble',
+        partLabel: 'Part',
+        langAria: 'Switch to Chinese'
+      },
+      hero: {
+        kicker: 'placeholder product teardown',
+        line1: 'Light,',
+        line2: 'taken apart.',
+        sub: 'One lens. Six stages. Scroll down to take it apart; scroll back to put it together. The structure is a procedural illustration, not a real model.',
+        note: 'Placeholder notice: brand, model, specs, price and colour names were not supplied. Bracketed fragments mark placeholder content.'
+      },
+      parts: [
+        { name: 'Front group', short: 'first optical interface', desc: 'The first optical interface light meets. In this procedural study, a convex element is held by a bezel and retaining ring; it is the first part to move forward.' },
+        { name: 'Focus ring', short: 'changes element spacing', desc: 'A knurled focus ring transfers rotation to the internal element groups. It is the second stage and exits behind the front group.' },
+        { name: 'Lens barrel', short: 'support and light shield', desc: 'The barrel supports the optical assembly and blocks stray light. Its mid-section shell and internal baffles stay together in this illustration.' },
+        { name: 'Aperture blades', short: 'form a variable opening', desc: 'Nine overlapping blades form a variable opening. This is the thinnest stage in the sequence; it moves out along the axis so the structure can be read.' },
+        { name: 'Rear group', short: 'last optics before exit', desc: 'The rear group sits after the aperture and is the last optical stage before light leaves the lens. This study shows two elements and a short rear barrel.' },
+        { name: 'Mount', short: 'mechanical camera interface', desc: 'The mount flange, bayonet tabs and contacts form the mechanical interface. It is the final stage, moving backward to complete the optical-axis teardown.' }
+      ],
+      reduced: {
+        kicker: 'REDUCED MOTION PATH',
+        title: 'Motion reduced',
+        note: 'Scroll-driven motion, Lenis and entrance animations are off. You can still switch manually between assembled and exploded states; the configurator keeps working.',
+        assemble: 'Assemble',
+        explode: 'Exploded view',
+        groupLabel: 'View state'
+      },
+      fallback: {
+        caption: 'Static exploded diagram: when WebGL or the CDN is unavailable, the core information stays readable. The configurator and language switch still work.',
+        tag: 'STATIC',
+        cdn: 'CDN dependencies could not load. Showing the static exploded diagram; the configurator still works.',
+        webgl: 'This browser could not create a WebGL context. Showing the static exploded diagram; the configurator still works.',
+        runtime: 'The 3D scene failed to initialise. Showing the static exploded diagram; the configurator still works.'
+      },
+      config: {
+        kicker: 'BUILD / PLACEHOLDER CONFIG',
+        line1: 'Build a set',
+        line2: 'of placeholders.',
+        lede: 'Every mount, finish and focal-length option is a placeholder. Change any one and the price and CTA tokens update together.',
+        fine: 'No real product data: A/B/C and 1/2/3 only demonstrate linked configuration and do not represent real mounts, colours or focal lengths.',
+        mount: 'Mount',
+        mountEn: 'MOUNT',
+        finish: 'Finish',
+        finishEn: 'FINISH',
+        focal: 'Focal length',
+        focalEn: 'FOCAL',
+        opt: {
+          mountA: 'Mount A (placeholder)', mountB: 'Mount B (placeholder)', mountC: 'Mount C (placeholder)',
+          finish1: 'Finish 1 (placeholder)', finish2: 'Finish 2 (placeholder)', finish3: 'Finish 3 (placeholder)',
+          focal1: 'Focal 1 (placeholder)', focal2: 'Focal 2 (placeholder)', focal3: 'Focal 3 (placeholder)'
+        },
+        priceLabel: 'Price (placeholder)',
+        priceNote: 'Placeholder price format: A = mount, the next digit = finish, the last digit = focal. No real price was supplied.',
+        cta: 'Preview placeholder build',
+        toast: 'Placeholder build selected: no transaction is connected and no data is submitted.'
+      },
+      footer: {
+        note: 'Placeholder landing page: brand, model, product data and price were not supplied. Bracketed content marks placeholders and does not represent a real product. Three.js loads through a CDN import map; offline or without WebGL, a static diagram is shown.',
+        top: 'Back to top'
+      }
+    }
+  };
+
+  var lang = 'zh';
+  var toastCode = '';
+  var toastVisible = false;
+  var toastTimer = 0;
+  var reduced = document.documentElement.dataset.motion === 'reduced';
+
+  function t(key) {
+    var cur = dict[lang];
+    var bits = String(key).split('.');
+    for (var i = 0; i < bits.length; i++) {
+      if (cur == null) return key;
+      cur = cur[bits[i]];
+    }
+    return cur == null ? key : cur;
+  }
+
+  function splitHeroTitle() {
+    var g = 0;
+    var lines = document.querySelectorAll('#heroTitle .k-line');
+    lines.forEach(function (line) {
+      var text = t(line.dataset.i18n);
+      line.textContent = '';
+      Array.from(text).forEach(function (ch) {
+        var span = document.createElement('span');
+        span.className = 'k-char';
+        if (ch === ' ') span.classList.add('space');
+        if ('。.!?，,'.indexOf(ch) !== -1) span.classList.add('accent');
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        span.style.setProperty('--i', g++);
+        line.appendChild(span);
+      });
+    });
+  }
+
+  function readConfig() {
+    var mount = document.querySelector('input[name="mount"]:checked');
+    var finish = document.querySelector('input[name="finish"]:checked');
+    var focal = document.querySelector('input[name="focal"]:checked');
+    return {
+      mount: mount ? mount.value : 'A',
+      finish: finish ? finish.value : '1',
+      focal: focal ? focal.value : '1'
+    };
+  }
+
+  function refreshConfig() {
+    var cfg = readConfig();
+    window.__configState = cfg;
+    var compact = cfg.mount + '·' + cfg.finish + '·' + cfg.focal;
+    var code = '[MOUNT-' + cfg.mount + ' · FINISH-' + cfg.finish + ' · FOCAL-' + cfg.focal + ']';
+    var price = document.getElementById('priceValue');
+    var ctaCode = document.getElementById('ctaCode');
+    var cta = document.getElementById('cta');
+    var toast = document.getElementById('configToast');
+    if (price) price.textContent = '¥ [PRICE ' + compact + ']';
+    if (ctaCode) ctaCode.textContent = code;
+    if (cta) cta.setAttribute('aria-label', t('config.cta') + ' ' + code);
+    if (toastVisible && toast) toast.textContent = t('config.toast') + ' ' + code;
+    if (window.__cameraHooks) {
+      if (typeof window.__cameraHooks.setFinish === 'function') window.__cameraHooks.setFinish(cfg.finish);
+      if (typeof window.__cameraHooks.setMount === 'function') window.__cameraHooks.setMount(cfg.mount);
+    }
+    return cfg;
+  }
+
+  function applyLanguage(next) {
+    lang = next === 'en' ? 'en' : 'zh';
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('meta.title');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', t('meta.description'));
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      if (el.classList.contains('k-line')) return;
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+      el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+    });
+    var reducedPanel = document.getElementById('reducedPanel');
+    if (reducedPanel) {
+      var group = reducedPanel.querySelector('.reduced-actions');
+      if (group) group.setAttribute('aria-label', t('reduced.groupLabel'));
+    }
+    var toggle = document.getElementById('langToggle');
+    if (toggle) {
+      toggle.setAttribute('aria-label', t('ui.langAria'));
+      toggle.setAttribute('title', t('ui.langAria'));
+    }
+    var fallbackText = document.getElementById('fallbackText');
+    if (fallbackText && document.body.dataset.renderMode === 'fallback' && fallbackText.dataset.fallbackReason) {
+      var reason = fallbackText.dataset.fallbackReason;
+      fallbackText.dataset.i18n = reason === 'webgl' ? 'fallback.webgl' : reason === 'runtime' ? 'fallback.runtime' : 'fallback.cdn';
+      fallbackText.textContent = t(fallbackText.dataset.i18n);
+    }
+    splitHeroTitle();
+    if (window.__cameraHooks && typeof window.__cameraHooks.onLanguage === 'function') {
+      window.__cameraHooks.onLanguage(lang);
+    }
+    refreshConfig();
+    window.dispatchEvent(new CustomEvent('languagechange', { detail: { lang: lang } }));
+  }
+
+  window.__i18n = {
+    t: t,
+    getLang: function () { return lang; },
+    setLang: function (next) { applyLanguage(next); },
+    refreshConfig: refreshConfig
+  };
+
+  document.getElementById('langToggle').addEventListener('click', function () {
+    applyLanguage(lang === 'zh' ? 'en' : 'zh');
+  });
+
+  document.getElementById('configurator').addEventListener('change', refreshConfig);
+  document.getElementById('configurator').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('cta').addEventListener('click', function () {
+    var cfg = readConfig();
+    toastCode = '[MOUNT-' + cfg.mount + ' · FINISH-' + cfg.finish + ' · FOCAL-' + cfg.focal + ']';
+    toastVisible = true;
+    var toast = document.getElementById('configToast');
+    toast.hidden = false;
+    toast.textContent = t('config.toast') + ' ' + toastCode;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toastVisible = false;
+      toast.hidden = true;
+    }, 5200);
+  });
+
+  document.querySelectorAll('a[data-scroll]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var href = a.getAttribute('href');
+      var target = href && href.length > 1 ? document.querySelector(href) : null;
+      e.preventDefault();
+      if (window.__scrollToTarget) {
+        window.__scrollToTarget(target);
+      } else if (target) {
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    });
+  });
+
+  window.__cameraDebug = {
+    mode: 'loading',
+    reason: null,
+    progress: null,
+    activeIndex: -1,
+    pixelRatio: null,
+    devicePixelRatio: window.devicePixelRatio || 1,
+    langChanges: 0,
+    setProgress: null,
+    releaseProgress: null,
+    getState: null
+  };
+
+  window.__cameraFallback = function (reason, detail) {
+    var root = document.body;
+    if (root.dataset.renderMode === 'fallback') return;
+    root.dataset.renderMode = 'fallback';
+    var figure = document.getElementById('webglFallback');
+    var note = document.getElementById('fallbackNote');
+    var text = document.getElementById('fallbackText');
+    figure.hidden = false;
+    note.hidden = false;
+    var key = reason === 'webgl' ? 'fallback.webgl' : reason === 'runtime' ? 'fallback.runtime' : 'fallback.cdn';
+    text.dataset.fallbackReason = reason === 'webgl' ? 'webgl' : reason === 'runtime' ? 'runtime' : 'cdn';
+    text.dataset.i18n = key;
+    text.textContent = t(key);
+    window.__cameraDebug.mode = 'fallback';
+    window.__cameraDebug.reason = reason || 'cdn';
+    if (detail) window.__cameraDebug.detail = String(detail).slice(0, 240);
+    window.__cameraBooted = true;
+  };
+
+  window.__cameraBooted = false;
+
+  splitHeroTitle();
+  refreshConfig();
+  applyLanguage('zh');
+
+  /* If the module never boots (CDN blocked before import resolves), show the
+     static fallback after a generous 10s. Offline normally rejects much sooner. */
+  window.setTimeout(function () {
+    if (!window.__cameraBooted) window.__cameraFallback('cdn', 'boot watchdog');
+  }, 20000);
+})();
+</script>
+
+<script type="module">
+
+const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const REDUCED = document.documentElement.dataset.motion === 'reduced' || reduceQuery.matches;
+const $ = (sel) => document.querySelector(sel);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+const stage = $('#pinStage');
+const canvas = $('#lens-canvas');
+const heroBlock = $('#heroBlock');
+const stepPanel = $('#stepPanel');
+const stepNum = $('#stepNum');
+const stepName = $('#stepName');
+const stepDesc = $('#stepDesc');
+const progressValue = $('#progressValue');
+const progressFill = $('#progressFill');
+const railButtons = Array.from(document.querySelectorAll('.rail-btn'));
+const calloutEls = Array.from(document.querySelectorAll('.callout'));
+const calloutLines = $('#calloutLines');
+const reducedPanel = $('#reducedPanel');
+const reducedProgress = $('#reducedProgress');
+const reducedButtons = Array.from(document.querySelectorAll('.reduced-btn'));
+const i18n = window.__i18n;
+
+const PART_DEFS = [
+  { key: 'front-group', baseZ: 1.45, offsetZ: 2.15, anchor: [0.55, 0.92, 0.04], side: 1, dx: 28, dy: -58 },
+  { key: 'focus-ring', baseZ: 0.78, offsetZ: 1.57, anchor: [0.86, 0.78, 0.0], side: 1, dx: 25, dy: -44 },
+  { key: 'barrel', baseZ: 0.05, offsetZ: 1.05, anchor: [0.8, 0.78, 0.36], side: 1, dx: 28, dy: -48 },
+  { key: 'aperture', baseZ: -0.58, offsetZ: 0.38, anchor: [0.68, 0.78, 0.0], side: 1, dx: 25, dy: -44 },
+  { key: 'rear-group', baseZ: -1.1, offsetZ: -0.5, anchor: [0.68, 0.72, 0.0], side: 1, dx: 27, dy: -46 },
+  { key: 'mount', baseZ: -1.55, offsetZ: -1.2, anchor: [0.82, 0.72, 0.0], side: 1, dx: 25, dy: -44 }
+];
+const FINAL_Z = PART_DEFS.map((d) => d.baseZ + d.offsetZ);
+
+const FINISHES = {
+  '1': { body: 0x1e2224, satin: 0x141617, ring: 0x1b1e1f },
+  '2': { body: 0xb8bdc2, satin: 0x727a7f, ring: 0x8f969a },
+  '3': { body: 0x3048c8, satin: 0x17245b, ring: 0x243aa6 }
+};
+const MOUNTS = {
+  A: 0xbfc4c8,
+  B: 0x4b5255,
+  C: 0xa47b4e
+};
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms))
+  ]);
+}
+
+async function importMotionDeps() {
+  if (REDUCED) return {};
+  const [gsapMod, stMod, lenisMod] = await Promise.all([
+    withTimeout(import('gsap'), 15000, 'gsap'),
+    withTimeout(import('gsap/ScrollTrigger'), 15000, 'ScrollTrigger'),
+    withTimeout(import('lenis'), 15000, 'lenis')
+  ]);
+  return { gsap: gsapMod.gsap, ScrollTrigger: stMod.ScrollTrigger, Lenis: lenisMod.default };
+}
+
+function installHooks() {
+  window.__cameraHooks = {
+    setFinish(value) {
+      const f = FINISHES[value] || FINISHES['1'];
+      if (!materialRefs) return;
+      materialRefs.body.forEach((m) => m.color.setHex(f.body));
+      materialRefs.satin.forEach((m) => m.color.setHex(f.satin));
+      materialRefs.ring.forEach((m) => m.color.setHex(f.ring));
+      requestRender();
+    },
+    setMount(value) {
+      const color = MOUNTS[value] || MOUNTS.A;
+      if (materialRefs) materialRefs.mount.color.setHex(color);
+      requestRender();
+    },
+    onLanguage() { requestRender(); }
+  };
+}
+
+let materialRefs = null;
+let requestRender = () => {};
+
+async function main() {
+  if (document.body.dataset.renderMode === 'fallback') return;
+
+  // Import order/strategy: Three + RoomEnvironment are always required. The
+  // motion stack is only needed for the scroll-driven path.
+  let THREE_NS, RoomEnvNS, motion = {};
+  try {
+    [THREE_NS, RoomEnvNS, motion] = await Promise.all([
+      withTimeout(import('three'), 15000, 'three'),
+      withTimeout(import('three/addons/environments/RoomEnvironment.js'), 15000, 'RoomEnvironment'),
+      importMotionDeps()
+    ]);
+  } catch (err) {
+    window.__cameraFallback('cdn', err && err.message);
+    return;
+  }
+  const T = THREE_NS;
+  const { gsap = null, ScrollTrigger = null, Lenis = null } = motion;
+
+  // WebGL availability. `--disable-webgl` makes WebGLRenderer throw rather than
+  // silently produce a black canvas; we map that to the static fallback.
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false
+    });
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  } catch (err) {
+    window.__cameraFallback('webgl', err && err.message);
+    return;
+  }
+  window.__cameraBooted = true;
+  window.__cameraDebug.mode = REDUCED ? 'reduced-motion' : 'webgl';
+  window.__cameraDebug.reason = REDUCED ? 'prefers-reduced-motion' : null;
+  document.body.dataset.renderMode = REDUCED ? 'reduced' : 'webgl';
+
+  // Scene + environment. One canvas, one scene, one environment texture.
+  const scene = new T.Scene();
+  const pmrem = new T.PMREMGenerator(renderer);
+  const envScene = new RoomEnvNS.RoomEnvironment();
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  pmrem.dispose();
+
+  const camera = new T.PerspectiveCamera(27, 1, 0.1, 60);
+  camera.position.set(4.6, 2.0, 8.8);
+  const lookTarget = new T.Vector3(0, 0, 0.4);
+
+  const key = new T.DirectionalLight(0xffffff, 2.4);
+  key.position.set(5, 8, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 24;
+  key.shadow.camera.left = -6;
+  key.shadow.camera.right = 6;
+  key.shadow.camera.top = 6;
+  key.shadow.camera.bottom = -6;
+  key.shadow.bias = -0.0006;
+  scene.add(key);
+  const fill = new T.DirectionalLight(0xb9c8ff, 1.25);
+  fill.position.set(-6, 3, 5);
+  scene.add(fill);
+  const rim = new T.DirectionalLight(0xffffff, 1.8);
+  rim.position.set(-3, 5, -7);
+  scene.add(rim);
+
+  const ground = new T.Mesh(
+    new T.PlaneGeometry(30, 30),
+    new T.ShadowMaterial({ opacity: 0.13 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1.55;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ── Materials (PBR): glass = transmission + IOR; metal = metalness 1 + clearcoat.
+  const matGlass = new T.MeshPhysicalMaterial({
+    color: 0xeaf2ff,
+    metalness: 0,
+    roughness: 0.025,
+    transmission: 1,
+    ior: 1.52,
+    thickness: 0.55,
+    attenuationColor: new T.Color(0xb7cdfd),
+    attenuationDistance: 3.5,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    specularIntensity: 1,
+    envMapIntensity: 1.1
+  });
+  const matGlassDense = matGlass.clone();
+  matGlassDense.ior = 1.62;
+  matGlassDense.thickness = 0.72;
+  matGlassDense.attenuationColor = new T.Color(0x9ab5ff);
+  matGlassDense.attenuationDistance = 2.6;
+
+  const matBody = new T.MeshPhysicalMaterial({ color: FINISHES['1'].body, metalness: 1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.16, envMapIntensity: 1.1 });
+  const matSatin = new T.MeshPhysicalMaterial({ color: FINISHES['1'].satin, metalness: 0.9, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.42 });
+  const matRing = new T.MeshPhysicalMaterial({ color: FINISHES['1'].ring, metalness: 1, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.2 });
+  const matMount = new T.MeshPhysicalMaterial({ color: MOUNTS.A, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.15 });
+  const matSteel = new T.MeshStandardMaterial({ color: 0x9da4a8, metalness: 1, roughness: 0.34 });
+  const matDark = new T.MeshStandardMaterial({ color: 0x0b0d0e, metalness: 0.65, roughness: 0.58 });
+  const matBlade = new T.MeshStandardMaterial({ color: 0x1b1e20, metalness: 0.9, roughness: 0.44, side: T.DoubleSide });
+  const matGold = new T.MeshStandardMaterial({ color: 0xc6a15a, metalness: 1, roughness: 0.3 });
+  const matOptic = new T.MeshPhysicalMaterial({ color: 0x3d5bff, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12, emissive: 0x14205a, emissiveIntensity: 0.45 });
+  materialRefs = {
+    body: [matBody],
+    satin: [matSatin],
+    ring: [matRing, matSteel],
+    mount: matMount
+  };
+
+  // ── Geometry helpers. All lenses are lathed on the local Y axis and rotated
+  // so Y becomes the optical axis Z. Nothing is baked text.
+  function latheZ(points, segments = 96) {
+    const geo = new T.LatheGeometry(points.map(([r, z]) => new T.Vector2(Math.max(r, 0.0001), z)), segments);
+    geo.rotateX(Math.PI / 2);
+    return geo;
+  }
+  function ringGeo(inner, outer, z0, z1, segments = 96) {
+    return latheZ([[inner, z0], [outer, z0], [outer, z1], [inner, z1], [inner, z0]], segments);
+  }
+  function opticalGeo(radius, frontBulge, backBulge, edgeZ = 0, steps = 14) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      pts.push([radius * Math.sin(t * Math.PI / 2), edgeZ + frontBulge * Math.cos(t * Math.PI / 2)]);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const t = i / steps;
+      pts.push([radius * Math.sin(t * Math.PI / 2), edgeZ - backBulge * Math.cos(t * Math.PI / 2)]);
+    }
+    return latheZ(pts, 80);
+  }
+  function addMesh(group, geo, mat, opts = {}) {
+    const mesh = new T.Mesh(geo, mat);
+    if (opts.pos) mesh.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+    if (opts.rot) mesh.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+    mesh.castShadow = opts.cast !== false;
+    mesh.receiveShadow = opts.receive !== false;
+    group.add(mesh);
+    return mesh;
+  }
+  function addTorus(group, radius, tube, z, mat, radialSegments = 10, tubularSegments = 88) {
+    return addMesh(group, new T.TorusGeometry(radius, tube, radialSegments, tubularSegments), mat, { pos: [0, 0, z] });
+  }
+  function addKnurl(group, count, radius, axial, radialThickness, tangentialWidth, mat) {
+    const geo = new T.BoxGeometry(radialThickness, tangentialWidth, axial);
+    const inst = new T.InstancedMesh(geo, mat, count);
+    const m = new T.Matrix4();
+    const q = new T.Quaternion();
+    const p = new T.Vector3();
+    const s = new T.Vector3(1, 1, 1);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      p.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
+      q.setFromAxisAngle(new T.Vector3(0, 0, 1), a);
+      m.compose(p, q, s);
+      inst.setMatrixAt(i, m);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    inst.castShadow = false;
+    inst.receiveShadow = false;
+    group.add(inst);
+    return inst;
+  }
+
+  const root = new T.Group();
+  scene.add(root);
+  const groups = [];
+  PART_DEFS.forEach((def) => {
+    const g = new T.Group();
+    g.name = def.key;
+    g.position.z = def.baseZ;
+    root.add(g);
+    groups.push(g);
+    def.group = g;
+    def.local = 0;
+  });
+
+  // 01 Front group: lathed convex elements + retaining bezel.
+  {
+    const g = groups[0];
+    addMesh(g, ringGeo(0.9, 1.01, -0.02, 0.12), matBody, { pos: [0, 0, 0] });
+    addMesh(g, latheZ([[0.89, 0.13], [0.99, 0.2], [1.00, 0.26], [0.94, 0.3], [0.87, 0.27], [0.87, 0.16], [0.89, 0.13]], 96), matBody, { pos: [0, 0, 0] });
+    addMesh(g, opticalGeo(0.86, 0.3, 0.12, 0.04), matGlass, { pos: [0, 0, 0] });
+    addMesh(g, opticalGeo(0.73, 0.14, 0.08, -0.16), matGlassDense, { pos: [0, 0, 0] });
+    addTorus(g, 0.86, 0.021, 0.12, matDark, 8, 80);
+    addTorus(g, 0.99, 0.012, 0.08, matOptic, 8, 88);
+  }
+
+  // 02 Focus ring: lathed band + instanced knurl + witness ring.
+  {
+    const g = groups[1];
+    addMesh(g, ringGeo(0.86, 0.95, -0.15, 0.15), matSatin);
+    addMesh(g, ringGeo(0.95, 0.975, -0.13, 0.13), matBody, { cast: false });
+    addKnurl(g, 120, 0.94, 0.255, 0.03, 0.06, matSatin);
+    addTorus(g, 0.972, 0.012, 0.11, matOptic, 8, 88);
+    addTorus(g, 0.85, 0.016, -0.14, matRing, 8, 88);
+  }
+
+  // 03 Lens barrel: stepped tube, inner baffles, index line.
+  {
+    const g = groups[2];
+    addMesh(g, latheZ([[0.68, -0.55], [0.8, -0.55], [0.82, -0.5], [0.82, 0.42], [0.78, 0.5], [0.68, 0.5], [0.68, -0.55]], 96), matBody);
+    addMesh(g, ringGeo(0.66, 0.7, -0.1, 0.12), matDark, { cast: false });
+    for (let i = 0; i < 4; i++) {
+      const z = -0.38 + i * 0.21;
+      addTorus(g, 0.615, 0.016, z, matDark, 6, 64);
+    }
+    addTorus(g, 0.83, 0.021, 0.38, matRing, 8, 88);
+    addTorus(g, 0.83, 0.021, -0.48, matRing, 8, 88);
+    addTorus(g, 0.826, 0.006, 0.22, matOptic, 6, 88);
+    // A small, non-text focus index mark.
+    addMesh(g, new T.BoxGeometry(0.06, 0.012, 0.13), matOptic, { pos: [0, 0.828, 0.31], cast: false });
+  }
+
+  // 04 Aperture: housing + 9 overlapping crescent blades.
+  {
+    const g = groups[3];
+    addMesh(g, ringGeo(0.62, 0.8, 0.03, 0.055), matBody, { cast: false });
+    addMesh(g, ringGeo(0.62, 0.8, -0.055, -0.03), matBody, { cast: false });
+    addTorus(g, 0.795, 0.018, 0.065, matRing, 8, 72);
+    addTorus(g, 0.795, 0.018, -0.065, matRing, 8, 72);
+    const R = 0.64, ri = 0.36, a0 = -0.1, a1 = 1.5;
+    const shape = new T.Shape();
+    shape.absarc(0, 0, R, a0, a1, false);
+    shape.lineTo(Math.cos(a1) * ri, Math.sin(a1) * ri);
+    shape.lineTo(Math.cos(a0) * ri, Math.sin(a0) * ri);
+    shape.closePath();
+    const bladeGeo = new T.ExtrudeGeometry(shape, { depth: 0.011, bevelEnabled: false, curveSegments: 28 });
+    for (let i = 0; i < 9; i++) {
+      const blade = addMesh(g, bladeGeo, matBlade, { pos: [0, 0, -0.03 + i * 0.0045], cast: false });
+      blade.rotation.z = (i / 9) * Math.PI * 2;
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2 + 0.35;
+      addMesh(g, new T.CylinderGeometry(0.018, 0.018, 0.02, 16), matSteel, {
+        pos: [Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0.058],
+        rot: [Math.PI / 2, 0, 0],
+        cast: false
+      });
+    }
+  }
+
+  // 05 Rear group: two elements in a short barrel.
+  {
+    const g = groups[4];
+    addMesh(g, ringGeo(0.58, 0.72, -0.25, 0.24), matBody);
+    addTorus(g, 0.72, 0.022, 0.2, matRing, 8, 80);
+    addTorus(g, 0.72, 0.022, -0.21, matRing, 8, 80);
+    addMesh(g, opticalGeo(0.56, 0.17, 0.08, 0.05), matGlassDense, { pos: [0, 0, 0] });
+    addMesh(g, opticalGeo(0.5, 0.09, 0.12, -0.14), matGlass, { pos: [0, 0, 0] });
+    addTorus(g, 0.59, 0.016, 0.09, matDark, 6, 72);
+    addTorus(g, 0.72, 0.006, 0.03, matOptic, 6, 80);
+  }
+
+  // 06 Mount: flange, bayonet tabs and contact pins.
+  {
+    const g = groups[5];
+    addMesh(g, ringGeo(0.58, 0.86, -0.04, 0.07), matMount);
+    addTorus(g, 0.86, 0.022, 0.08, matMount, 8, 88);
+    addTorus(g, 0.6, 0.02, -0.05, matDark, 8, 72);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.28;
+      const tab = addMesh(g, new T.BoxGeometry(0.16, 0.1, 0.14), matMount, {
+        pos: [Math.cos(a) * 0.87, Math.sin(a) * 0.87, 0.05]
+      });
+      tab.rotation.z = a;
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.2;
+      const pin = addMesh(g, new T.CylinderGeometry(0.036, 0.036, 0.035, 18), matGold, {
+        pos: [Math.cos(a) * 0.72, Math.sin(a) * 0.72, -0.055],
+        rot: [Math.PI / 2, 0, 0],
+        cast: false
+      });
+      pin.receiveShadow = false;
+    }
+  }
+
+  groups.forEach((g) => g.traverse((o) => { if (o.isMesh) o.frustumCulled = true; }));
+
+  // ── Layout / resize. Pixel ratio is capped at 2 exactly as required.
+  let stageW = 1, stageH = 1, narrow = false;
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    stageW = Math.max(1, Math.round(rect.width));
+    stageH = Math.max(1, Math.round(rect.height));
+    narrow = stageW < 860 || stageW / stageH < 0.9;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stageW, stageH, false);
+    camera.aspect = stageW / stageH;
+    window.__cameraDebug.pixelRatio = renderer.getPixelRatio();
+    window.__cameraDebug.devicePixelRatio = window.devicePixelRatio || 1;
+    window.__cameraDebug.stage = { width: stageW, height: stageH };
+    updateCamera(currentDisplayedProgress());
+    forceRender = true;
+  }
+
+  function updateCamera(p) {
+    if (narrow) {
+      const s = smoothstep(0, 0.1, p);
+      camera.fov = 36 + s * 10;
+      camera.position.set(3.95 + s * 10.05, 1.5 + s * 0.3, 14);
+      lookTarget.set(-0.12 - s * 0.38, 1.35 - s * 1.2, 0.2 - s * 0.2);
+    } else {
+      camera.fov = 27;
+      camera.position.set(4.6 - p * 0.1, 2.0 + p * 0.05, 8.8 + p * 1.55);
+      lookTarget.set(-1.02 - p * 0.95, 0.02, 0.16 + p * 0.55);
+    }
+    camera.lookAt(lookTarget);
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    camera.updateProjectionMatrix();
+  }
+
+  // ── Progress model.
+  // Scroll 0..1 is split into six equal segments. Part i uses
+  // local = clamp(p*6 - i, 0, 1), z = baseZ + offsetZ * easeInOutCubic(local).
+  // p = 1/6 completes the front group, 6/6 completes the mount; reverse scroll
+  // reduces local back to 0 and therefore re-assembles in reverse order.
+  let scrollProgress = 0;
+  let manualProgress = null;
+  let debugFrozen = false;
+  let ndcTmp = new T.Vector3();
+  const worldTmp = new T.Vector3();
+  let activeIndex = -1;
+  let stepKey = '';
+  let lastReadout = '';
+  let lastRailIndex = -2;
+  let calloutSeen = [false, false, false, false, false, false];
+  let running = false;
+  let rafId = 0;
+  let stageVisible = true;
+
+  // SVG leader lines + dots are created once; only coordinates update.
+  const lineEls = [];
+  const dotEls = [];
+  PART_DEFS.forEach(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const line = document.createElementNS(ns, 'line');
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('r', '2.6');
+    lineEls.push(line);
+    dotEls.push(dot);
+    calloutLines.appendChild(line);
+    calloutLines.appendChild(dot);
+  });
+  calloutLines.setAttribute('viewBox', '0 0 1 1');
+
+  function setStepFor(p) {
+    if (p <= 0.000001) {
+      if (stepKey === 'assembled') return;
+      stepKey = 'assembled';
+      stepNum.textContent = '00';
+      stepNum.nextElementSibling.dataset.i18n = 'ui.stepLabel';
+      stepNum.nextElementSibling.textContent = i18n.t('ui.stepLabel');
+      stepName.dataset.i18n = 'ui.assembledName';
+      stepName.textContent = i18n.t('ui.assembledName');
+      stepDesc.dataset.i18n = 'ui.assembledDesc';
+      stepDesc.textContent = i18n.t('ui.assembledDesc');
+      return;
+    }
+    const idx = Math.min(5, Math.max(0, Math.ceil(p * 6 - 1e-9) - 1));
+    if (stepKey === String(idx)) return;
+    stepKey = String(idx);
+    stepNum.textContent = String(idx + 1).padStart(2, '0');
+    stepNum.nextElementSibling.dataset.i18n = 'ui.partLabel';
+    stepNum.nextElementSibling.textContent = i18n.t('ui.partLabel');
+    stepName.dataset.i18n = 'parts.' + idx + '.name';
+    stepName.textContent = i18n.t('parts.' + idx + '.name');
+    stepDesc.dataset.i18n = 'parts.' + idx + '.desc';
+    stepDesc.textContent = i18n.t('parts.' + idx + '.desc');
+  }
+
+  function updateDock(p, idx) {
+    const ro = p.toFixed(3);
+    if (ro !== lastReadout) {
+      lastReadout = ro;
+      progressValue.textContent = ro;
+    }
+    progressFill.style.transform = 'scaleX(' + clamp(p).toFixed(4) + ')';
+    if (idx !== lastRailIndex) {
+      lastRailIndex = idx;
+      railButtons.forEach((b, i) => {
+        b.dataset.state = i === idx ? 'active' : (idx > i || (idx === -1 && p >= 1)) ? 'done' : 'todo';
+      });
+    }
+    // In normal mode the hero exists while the dock is visible. In reduced
+    // mode these nodes are display:none; writing styles is harmless.
+    const heroFade = 1 - smoothstep(0, narrow ? 0.07 : 0.15, p);
+    heroBlock.style.opacity = String(heroFade);
+    heroBlock.style.transform = 'translate3d(0,' + (-42 * (1 - heroFade)).toFixed(2) + 'px,0)';
+    stepPanel.style.opacity = String(smoothstep(0.1, 0.22, p));
+  }
+
+  function updatesFromProgress(p) {
+    const cp = clamp(p);
+    for (let i = 0; i < PART_DEFS.length; i++) {
+      const d = PART_DEFS[i];
+      d.local = clamp(cp * 6 - i);
+      d.ez = easeInOutCubic(d.local);
+      d.group.position.z = d.baseZ + d.offsetZ * d.ez;
+    }
+    updateCamera(cp);
+    activeIndex = cp <= 0.000001 ? -1 : Math.min(5, Math.max(0, Math.ceil(cp * 6 - 1e-9) - 1));
+    window.__cameraDebug.progress = cp;
+    window.__cameraDebug.activeIndex = activeIndex;
+    window.__cameraDebug.frozen = debugFrozen;
+    updateDock(cp, activeIndex);
+    setStepFor(cp);
+    updateOverlay(cp);
+  }
+
+  const calloutOffsetsNarrow = [
+    [14, -34], [16, -24], [16, -30], [15, -26], [16, -28], [14, -24]
+  ];
+
+  function updateOverlay(p) {
+    const W = stageW, H = stageH;
+    calloutLines.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    // Layout first: visibility + projected anchors.
+    const items = [];
+    for (let i = 0; i < PART_DEFS.length; i++) {
+      const d = PART_DEFS[i];
+      const el = calloutEls[i];
+      const opacity = clamp(smoothstep(0.0, 0.28, d.local));
+      if (opacity <= 0.001) {
+        if (calloutSeen[i]) {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          lineEls[i].setAttribute('opacity', '0');
+          dotEls[i].setAttribute('opacity', '0');
+          calloutSeen[i] = false;
+        }
+        continue;
+      }
+      if (!calloutSeen[i]) {
+        el.style.visibility = 'visible';
+        calloutSeen[i] = true;
+      }
+      el._w = el.offsetWidth || 160;
+      el._h = el.offsetHeight || 32;
+      worldTmp.set(d.anchor[0], d.anchor[1], d.anchor[2]);
+      d.group.updateWorldMatrix(true, false);
+      worldTmp.applyMatrix4(d.group.matrixWorld);
+      ndcTmp.copy(worldTmp).project(camera);
+      if (ndcTmp.z < -1 || ndcTmp.z > 1) {
+        el.style.opacity = '0';
+        lineEls[i].setAttribute('opacity', '0');
+        dotEls[i].setAttribute('opacity', '0');
+        continue;
+      }
+      const ax = (ndcTmp.x * 0.5 + 0.5) * W;
+      const ay = (-ndcTmp.y * 0.5 + 0.5) * H;
+      let dx = narrow ? calloutOffsetsNarrow[i][0] : d.dx;
+      let dy = narrow ? calloutOffsetsNarrow[i][1] : d.dy;
+      let lx = ax + dx;
+      let ly = ay + dy;
+      const maxX = W - 10 - el._w;
+      const minX = 10;
+      const minY = 76;
+      const maxY = H - 78 - el._h;
+      lx = clamp(lx, minX, Math.max(minX, maxX));
+      ly = clamp(ly, minY, Math.max(minY, maxY));
+      items.push({ i, el, ax, ay, lx, ly, w: el._w, h: el._h, opacity });
+    }
+    // Vertical collision resolution for the projected labels.
+    items.sort((a, b) => a.ly - b.ly);
+    const gap = 7;
+    for (let k = 1; k < items.length; k++) {
+      const prev = items[k - 1], cur = items[k];
+      if (cur.ly < prev.ly + prev.h + gap) cur.ly = prev.ly + prev.h + gap;
+    }
+    const maxBottom = H - 78;
+    const over = items.length ? (items[items.length - 1].ly + items[items.length - 1].h) - maxBottom : 0;
+    if (over > 0) {
+      items[items.length - 1].ly -= over;
+      for (let k = items.length - 2; k >= 0; k--) {
+        const next = items[k + 1], cur = items[k];
+        if (cur.ly + cur.h + gap > next.ly) cur.ly = next.ly - gap - cur.h;
+      }
+      if (items.length && items[0].ly < 76) {
+        const shift = 76 - items[0].ly;
+        items.forEach((it) => { it.ly += shift; });
+      }
+    }
+    // Write DOM transforms + leader lines.
+    for (const it of items) {
+      const el = it.el;
+      el.style.transform = 'translate3d(' + it.lx.toFixed(2) + 'px,' + it.ly.toFixed(2) + 'px,0)';
+      el.style.opacity = it.opacity.toFixed(3);
+      el.classList.toggle('is-active', it.i === activeIndex);
+      const toLeft = it.lx + it.w / 2 < it.ax;
+      const ex = toLeft ? it.lx + it.w + 2 : it.lx - 2;
+      const ey = it.ly + it.h / 2;
+      const ln = lineEls[it.i];
+      ln.setAttribute('x1', it.ax.toFixed(2));
+      ln.setAttribute('y1', it.ay.toFixed(2));
+      ln.setAttribute('x2', ex.toFixed(2));
+      ln.setAttribute('y2', ey.toFixed(2));
+      ln.setAttribute('opacity', (it.opacity * 0.85).toFixed(3));
+      const dot = dotEls[it.i];
+      dot.setAttribute('cx', it.ax.toFixed(2));
+      dot.setAttribute('cy', it.ay.toFixed(2));
+      dot.setAttribute('opacity', it.opacity.toFixed(3));
+      dot.classList.toggle('is-active', it.i === activeIndex);
+    }
+  }
+
+  function currentDisplayedProgress() {
+    return manualProgress !== null ? manualProgress : scrollProgress;
+  }
+
+  let forceRender = true;
+  let lastRenderedProgress = NaN;
+
+  function renderOnce(p) {
+    lastRenderedProgress = p;
+    updatesFromProgress(p);
+    renderer.render(scene, camera);
+  }
+
+  requestRender = function () {
+    if (REDUCED) renderOnce(currentDisplayedProgress());
+    else forceRender = true;
+  };
+
+  installHooks();
+
+  // ── Frame loop (only when the stage is visible and motion is allowed).
+  function frame() {
+    rafId = 0;
+    if (!stageVisible || document.hidden) return;
+    const p = currentDisplayedProgress();
+    if (forceRender || p !== lastRenderedProgress) {
+      forceRender = false;
+      try {
+        renderOnce(p);
+      } catch (err) {
+        window.__cameraFallback('runtime', err && err.message ? err.message : err);
+        return;
+      }
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  function startLoop() {
+    if (REDUCED || rafId) return;
+    forceRender = true;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+  const io = new IntersectionObserver((entries) => {
+    stageVisible = entries[0].isIntersecting;
+    if (stageVisible) startLoop(); else stopLoop();
+  }, { rootMargin: '120px' });
+  io.observe(stage);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && stageVisible) startLoop();
+  });
+
+  window.addEventListener('resize', () => {
+    resize();
+    if (REDUCED) renderOnce(currentDisplayedProgress());
+  }, { passive: true });
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      resize();
+      if (REDUCED) renderOnce(currentDisplayedProgress());
+    }).observe(stage);
+  }
+  resize();
+
+  // Debug/verification hooks. `setProgress` freezes the visual at an arbitrary
+  // p so the 0→1 mapping can be inspected; `releaseProgress` returns control to
+  // ScrollTrigger. These are not exposed in the UI.
+  window.__cameraDebug.setProgress = function (p) {
+    debugFrozen = true;
+    manualProgress = clamp(Number(p) || 0);
+    renderOnce(manualProgress);
+  };
+  window.__cameraDebug.releaseProgress = function () {
+    debugFrozen = false;
+    manualProgress = null;
+    if (REDUCED) renderOnce(currentDisplayedProgress());
+  };
+  window.__cameraDebug.getState = function () {
+    return {
+      mode: window.__cameraDebug.mode,
+      reason: window.__cameraDebug.reason,
+      progress: window.__cameraDebug.progress,
+      activeIndex: window.__cameraDebug.activeIndex,
+      pixelRatio: renderer.getPixelRatio(),
+      devicePixelRatio: window.devicePixelRatio || 1,
+      canvas: { width: canvas.width, height: canvas.height, cssWidth: stageW, cssHeight: stageH },
+      parts: PART_DEFS.map((d) => ({
+        key: d.key,
+        local: d.local,
+        baseZ: d.baseZ,
+        offsetZ: d.offsetZ,
+        z: d.group.position.z,
+        anchorZ: d.baseZ + d.offsetZ * easeInOutCubic(d.local)
+      })),
+      mapping: 'local_i = clamp(p*6 - i, 0, 1); local_i is eased with easeInOutCubic; z_i = baseZ + offsetZ * easedLocal',
+      finals: FINAL_Z.slice(),
+      scrollTrigger: window.__cameraDebug.scrollTrigger || null,
+      lenis: window.__cameraDebug.lenis || null,
+      reduced: REDUCED,
+      lang: window.__i18n.getLang()
+    };
+  };
+
+  if (REDUCED) {
+    // No rAF loop, no Lenis, no ScrollTrigger. Default view = exploded so the
+    // core content is fully visible without motion.
+    manualProgress = 1;
+    reducedButtons.forEach((b) => {
+      const on = b.dataset.reducedProgress === '1';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        manualProgress = Number(b.dataset.reducedProgress);
+        reducedButtons.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        reducedProgress.textContent = 'progress = ' + manualProgress.toFixed(3);
+        renderOnce(manualProgress);
+      });
+    });
+    renderOnce(manualProgress);
+    window.__cameraDebug.mode = 'reduced-motion';
+    window.__cameraDebug.reason = 'prefers-reduced-motion';
+    window.__cameraDebug.lenis = null;
+    return;
+  }
+
+  // ── Normal path: Lenis + ScrollTrigger(scrub/pin/snap).
+  if (!gsap || !ScrollTrigger || !Lenis) {
+    window.__cameraFallback('cdn', 'motion dependencies missing');
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({
+    lerp: 0.09,
+    wheelMultiplier: 1,
+    touchMultiplier: 1.25,
+    smoothWheel: true,
+    syncTouch: false
+  });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  const scrollState = { progress: 0 };
+  const tween = gsap.to(scrollState, {
+    progress: 1,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: $('#teardown'),
+      start: 'top top',
+      end: '+=520%',
+      pin: stage,
+      anticipatePin: 1,
+      scrub: 1,
+      snap: {
+        snapTo: [0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1],
+        duration: { min: 0.2, max: 0.55 },
+        delay: 0.08,
+        ease: 'power2.out'
+      },
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (!debugFrozen) scrollProgress = scrollState.progress;
+      }
+    },
+    onUpdate: () => {
+      if (!debugFrozen) scrollProgress = scrollState.progress;
+    }
+  });
+  const st = tween.scrollTrigger;
+  window.__cameraDebug.scrollTrigger = { start: st.start, end: st.end, scrub: 1, snap: '1/6 increments' };
+  window.__cameraDebug.lenis = { lerp: 0.09, wheelMultiplier: 1, touchMultiplier: 1.25, scrollDuration: 1.0 };
+
+  window.__scrollToTarget = function (target) {
+    let top = 0;
+    if (target && target.id === 'config') {
+      top = target.getBoundingClientRect().top + window.scrollY - 64;
+    } else if (target) {
+      top = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
+    }
+    if (target && target.id === 'config') top = Math.min(top, document.documentElement.scrollHeight - window.innerHeight);
+    lenis.scrollTo(top, {
+      duration: 1.0,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+    });
+  };
+
+  railButtons.forEach((b) => {
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.step);
+      const targetP = (i + 1) / 6;
+      const top = st.start + (st.end - st.start) * targetP;
+      lenis.scrollTo(top, {
+        duration: 1.0,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      });
+    });
+  });
+
+  // Keep the canvas from flashing an empty first frame while the lens renders.
+  scrollProgress = st.progress || 0;
+  resize();
+  renderOnce(scrollProgress);
+  startLoop();
+  ScrollTrigger.refresh();
+  window.__cameraHooks.onLanguage = () => {
+    window.__cameraDebug.langChanges += 1;
+    stepKey = '';
+    setStepFor(currentDisplayedProgress());
+  };
+}
+
+main().catch((err) => {
+    window.__cameraFallback('runtime', err && err.message ? err.message : err);
+});
+</script>
+</body>
+</html>
